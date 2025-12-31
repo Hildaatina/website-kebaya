@@ -121,14 +121,28 @@
                                 @if($group->delivery_option === 'ambil_toko')
                                     <div class="flex justify-between">
                                         <span>Pengambilan:</span>
-                                        @if($group->pickup_date)
-                                            <span class="text-green-600 font-medium">
-                                                {{ \Carbon\Carbon::parse($group->pickup_date)->translatedFormat('d F Y') }}
-                                            </span>
+                                        @if($group->payment_method === 'offline')
+                                            {{-- Custom Offline: Gunakan tanggal_jadi --}}
+                                            @if($group->tanggal_jadi)
+                                                <span class="text-green-600 font-medium">
+                                                    {{ \Carbon\Carbon::parse($group->tanggal_jadi)->translatedFormat('d F Y') }}
+                                                </span>
+                                            @else
+                                                <span class="text-yellow-600 font-medium">
+                                                    ⚠️ Menunggu konfirmasi
+                                                </span>
+                                            @endif
                                         @else
-                                            <span class="text-yellow-600 font-medium">
-                                                ⚠️ Menunggu konfirmasi
-                                            </span>
+                                            {{-- Online: Gunakan pickup_date --}}
+                                            @if($group->pickup_date)
+                                                <span class="text-green-600 font-medium">
+                                                    {{ \Carbon\Carbon::parse($group->pickup_date)->translatedFormat('d F Y') }}
+                                                </span>
+                                            @else
+                                                <span class="text-yellow-600 font-medium">
+                                                    ⚠️ Menunggu konfirmasi
+                                                </span>
+                                            @endif
                                         @endif
                                     </div>
                                 @elseif($group->delivery_option === 'ekspedisi')

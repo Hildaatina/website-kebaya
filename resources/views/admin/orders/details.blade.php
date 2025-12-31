@@ -78,15 +78,43 @@
                             @endif
 
                             @if($group->payment_method == 'offline')
+                            @php
+                                // Parse catatan untuk mendapatkan data custom offline
+                                $catatan = $order->catatan ?? '';
+                                $offlineData = [
+                                    'nama' => null,
+                                    'phone' => null,
+                                    'email' => null,
+                                    'waktu_kunjungan' => null,
+                                    'catatan_tambahan' => null,
+                                ];
+                                
+                                // Extract data dari catatan
+                                if (preg_match('/Nama:\s*(.+)/i', $catatan, $m)) {
+                                    $offlineData['nama'] = trim($m[1]);
+                                }
+                                if (preg_match('/Phone:\s*(.+)/i', $catatan, $m)) {
+                                    $offlineData['phone'] = trim($m[1]);
+                                }
+                                if (preg_match('/Email:\s*(.+)/i', $catatan, $m)) {
+                                    $offlineData['email'] = trim($m[1]);
+                                }
+                                if (preg_match('/Waktu Kunjungan:\s*(.+)/i', $catatan, $m)) {
+                                    $offlineData['waktu_kunjungan'] = trim($m[1]);
+                                }
+                                if (preg_match('/Catatan Tambahan:\s*(.+)/is', $catatan, $m)) {
+                                    $offlineData['catatan_tambahan'] = trim($m[1]);
+                                }
+                            @endphp
                             <div class="space-y-2 text-sm text-gray-700">
-                                    <p><strong>Nama:</strong> {{ $group->user->name }}</p>
-                                    <p><strong>Email:</strong> {{ $group->user->email }}</p>
-                                    <p><strong>Telepon:</strong> {{ $group->user->phone }}</p>
-                                    @php
-                                        $alamat = $group->orders->first()?->alamat ?? null;
-                                    @endphp
-                                    @if($alamat)
-                                        <p><strong>Alamat:</strong> {{ $alamat }}</p>
+                                    <p><strong>Nama:</strong> {{ $offlineData['nama'] ?? $group->user->name }}</p>
+                                    <p><strong>Email:</strong> {{ $offlineData['email'] ?? $group->user->email }}</p>
+                                    <p><strong>Telepon:</strong> {{ $offlineData['phone'] ?? $group->user->phone ?? '-' }}</p>
+                                    @if($offlineData['waktu_kunjungan'])
+                                        <p><strong>Jadwal Kunjungan (Pengukuran):</strong> {{ $offlineData['waktu_kunjungan'] }}</p>
+                                    @endif
+                                    @if($offlineData['catatan_tambahan'] && $offlineData['catatan_tambahan'] !== '-')
+                                        <p><strong>Catatan:</strong> {{ $offlineData['catatan_tambahan'] }}</p>
                                     @endif
                             </div>
                             @endif
@@ -223,7 +251,11 @@
                             </div>
 
                             <div>
-                                <p class="font-semibold">📅 Tanggal Pengambilan:</p>
+                                @if($group->payment_method === 'offline')
+                                    <p class="font-semibold">📅 Tanggal Kunjungan (Pengukuran):</p>
+                                @else
+                                    <p class="font-semibold">📅 Tanggal Pengambilan:</p>
+                                @endif
                                 @if($group->pickup_date)
                                     <p class="text-green-700 font-semibold text-base mt-1">
                                         {{ \Carbon\Carbon::parse($group->pickup_date)->translatedFormat('d F Y') }}
@@ -270,10 +302,10 @@
                         @if($group->payment_method === 'offline')
                             {{-- Pesanan Offline: Hanya Info --}}
                             <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
-                                <p class="text-purple-800 font-semibold text-sm">🏠 Custom Offline - Ambil di Toko</p>
-                                <p class="text-purple-700 text-xs mt-1">Customer akan mengambil pesanan langsung di toko.</p>
+                                <p class="text-purple-800 font-semibold text-sm">🏠 Pengukuran di Toko</p>
+                                <p class="text-purple-700 text-xs mt-1">Customer akan datang ke toko untuk konsultasi dan pengukuran kebaya.</p>
                                 @if($group->pickup_date)
-                                    <p class="text-purple-700 text-xs mt-2">📅 Waktu kunjungan: <strong>{{ \Carbon\Carbon::parse($group->pickup_date)->translatedFormat('d F Y') }}</strong></p>
+                                    <p class="text-purple-700 text-xs mt-2">📅 Jadwal kunjungan untuk pengukuran: <strong>{{ \Carbon\Carbon::parse($group->pickup_date)->translatedFormat('d F Y, H:i') }}</strong></p>
                                 @endif
                             </div>
                         @else

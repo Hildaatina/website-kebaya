@@ -17,8 +17,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('orders', function (Blueprint $table) {
-            // Kembalikan ke ENUM jika rollback
-            $table->enum('bahan', ['Satin Velvet', 'Hero', 'Rayon', 'Sifon', 'Maxmara'])->nullable()->change();
+            // Kembalikan ke STRING jika rollback
+            $table->string('bahan', 100)->nullable()->change();
         });
     }
 };

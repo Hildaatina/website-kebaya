@@ -91,6 +91,17 @@
 
         <h3 id="formTitle" class="text-2xl font-[Playfair_Display] text-rose-600 mb-6 text-center">Pesanan Kebaya</h3>
 
+        {{-- Tampilkan error validasi --}}
+        @if ($errors->any())
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                <ul class="list-disc list-inside text-sm">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('koleksi.order') }}" method="POST" enctype="multipart/form-data" class="grid md:grid-cols-2 gap-5 text-left">
             @csrf
             <input type="hidden" name="product_id" id="product_id">
@@ -98,8 +109,10 @@
             {{-- Upload gambar hanya muncul jika custom --}}
             <div class="md:col-span-2" id="uploadWrapper" style="display:none;">
                 <label class="block text-gray-700 font-medium mb-1">Upload Desain Kebaya Anda</label>
-                <input type="file" name="custom_image" accept="image/*"
-                    class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rose-500 outline-none">
+                <input type="file" name="custom_image" id="custom_image" accept="image/*"
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-rose-500 outline-none"
+                    onchange="validateImageSize(this, 5)">
+                <p class="text-xs text-gray-500 mt-1">JPG, PNG, max 5MB</p>
             </div>
 
             <div>
@@ -177,7 +190,7 @@
 
             {{-- Upload Foto Kebaya (Ringkas) --}}
             <div class="flex flex-col items-center mb-2">
-                <input type="file" name="foto_desain" id="offline_foto" accept="image/*" required class="hidden" onchange="previewOfflineImage(this)">
+                <input type="file" name="foto_desain" id="offline_foto" accept="image/*" required class="hidden" onchange="validateImageSize(this, 5); previewOfflineImage(this);">
                 <label for="offline_foto" class="cursor-pointer flex flex-col items-center w-full">
                     <div id="imagePreviewContainer" class="hidden mb-2 w-full flex justify-center">
                         <img id="imagePreview" class="max-h-32 max-w-full rounded-lg border border-rose-200 object-contain">
@@ -246,6 +259,13 @@
 
 <script>
 function openForm(productId, productName, isCustom, customType = null) {
+    // Cek login untuk semua pemesanan
+    @guest
+        alert('Anda harus login terlebih dahulu untuk membuat pesanan.');
+        window.location.href = '{{ route("login") }}';
+        return;
+    @endguest
+
     const modal = document.getElementById('formModal');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
@@ -322,5 +342,27 @@ function previewOfflineImage(input) {
         reader.readAsDataURL(input.files[0]);
     }
 }
+
+// Validasi ukuran file
+function validateImageSize(input, maxSizeMB) {
+    if (input.files && input.files[0]) {
+        const fileSize = input.files[0].size / 1024 / 1024; // Convert to MB
+        if (fileSize > maxSizeMB) {
+            alert('Ukuran file terlalu besar! Maksimal ' + maxSizeMB + 'MB. Ukuran file Anda: ' + fileSize.toFixed(2) + 'MB');
+            input.value = ''; // Reset input
+            return false;
+        }
+    }
+    return true;
+}
+
+// Auto-open modal jika ada validation error
+@if ($errors->any())
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('formModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    });
+@endif
 </script>
 @endsection

@@ -23,55 +23,55 @@ class ProductController extends Controller
      * Simpan pesanan baru (produk atau custom)
      */
     public function storeOrder(Request $request)
-{
-    $request->validate([
-        'product_id' => 'nullable|exists:products,id',
-        'warna' => 'required|string|max:100',
-        'bahan' => 'required|string|max:100',
-        'custom_image' => 'nullable|image|max:2048',
-        'lebar_punggung' => 'required|numeric',
-        'keliling_badan' => 'required|numeric',
-        'panjang_pinggang' => 'required|numeric',
-        'keliling_pinggang' => 'required|numeric',
-        'keliling_pinggul' => 'required|numeric',
-        'panjang_baju' => 'required|numeric',
-        'panjang_tangan' => 'required|numeric',
-        'catatan' => 'nullable|string',
-    ]);
+    {
+        $request->validate([
+            'product_id' => 'nullable|exists:products,id',
+            'warna' => 'required|string|max:100',
+            'bahan' => 'required|string|max:100',
+            'custom_image' => 'nullable|image|max:5120',
+            'lebar_punggung' => 'required|numeric',
+            'keliling_badan' => 'required|numeric',
+            'panjang_pinggang' => 'required|numeric',
+            'keliling_pinggang' => 'required|numeric',
+            'keliling_pinggul' => 'required|numeric',
+            'panjang_baju' => 'required|numeric',
+            'panjang_tangan' => 'required|numeric',
+            'catatan' => 'nullable|string',
+        ]);
 
-    $customImagePath = null;
-    if ($request->hasFile('custom_image')) {
-        $customImagePath = $request->file('custom_image')->store('uploads/custom', 'public');
+        $customImagePath = null;
+        if ($request->hasFile('custom_image')) {
+            $customImagePath = $request->file('custom_image')->store('uploads/custom', 'public');
+        }
+
+        // Jika produk reguler, ambil harga dari produk
+        $price = null;
+        if ($request->product_id) {
+            $product = Product::find($request->product_id);
+            $price = $product ? $product->price : null;
+        }
+        // Jika custom (product_id null), price tetap null, admin akan set nanti
+
+        \App\Models\Order::create([
+            'user_id' => Auth::id(),
+            'product_id' => $request->product_id, // bisa null untuk custom
+            'custom_image' => $customImagePath,
+            'warna' => $request->warna,
+            'bahan' => $request->bahan,
+            'lebar_punggung' => $request->lebar_punggung,
+            'keliling_badan' => $request->keliling_badan,
+            'panjang_pinggang' => $request->panjang_pinggang,
+            'keliling_pinggang' => $request->keliling_pinggang,
+            'keliling_pinggul' => $request->keliling_pinggul,
+            'panjang_baju' => $request->panjang_baju,
+            'panjang_tangan' => $request->panjang_tangan,
+            'catatan' => $request->catatan,
+            'price' => $price, // Set harga jika produk reguler
+            'status' => 'belum dibayar',
+        ]);
+
+        return redirect()->route('cart.index')->with('success', 'Pesanan berhasil ditambahkan ke keranjang!');
     }
-
-    // Jika produk reguler, ambil harga dari produk
-    $price = null;
-    if ($request->product_id) {
-        $product = Product::find($request->product_id);
-        $price = $product ? $product->price : null;
-    }
-    // Jika custom (product_id null), price tetap null, admin akan set nanti
-
-    \App\Models\Order::create([
-        'user_id' => auth::id(),
-        'product_id' => $request->product_id, // bisa null untuk custom
-        'custom_image' => $customImagePath,
-        'warna' => $request->warna,
-        'bahan' => $request->bahan,
-        'lebar_punggung' => $request->lebar_punggung,
-        'keliling_badan' => $request->keliling_badan,
-        'panjang_pinggang' => $request->panjang_pinggang,
-        'keliling_pinggang' => $request->keliling_pinggang,
-        'keliling_pinggul' => $request->keliling_pinggul,
-        'panjang_baju' => $request->panjang_baju,
-        'panjang_tangan' => $request->panjang_tangan,
-        'catatan' => $request->catatan,
-        'price' => $price, // Set harga jika produk reguler
-        'status' => 'belum dibayar',
-    ]);
-
-    return redirect()->route('cart.index')->with('success', 'Pesanan berhasil ditambahkan ke keranjang!');
-}
 
     /**
      * Simpan pesanan custom offline (langsung ke database, bukan WhatsApp)

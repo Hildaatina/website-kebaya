@@ -18,7 +18,7 @@ return new class extends Migration
         // Custom upload & pilihan
         $table->string('custom_image')->nullable();
         $table->string('warna')->nullable();
-        $table->enum('bahan', ['Satin Velvet', 'Hero', 'Rayon', 'Sifon', 'Maxmara'])->nullable();
+        $table->string('bahan', 100)->nullable();
 
         // Ukuran tubuh
         $table->decimal('lebar_punggung', 5, 2);

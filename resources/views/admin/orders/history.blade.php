@@ -22,13 +22,23 @@
             {{-- Daftar Produk --}}
             <div class="grid md:grid-cols-2 gap-4 mb-4">
                 @foreach ($group->orders as $order)
+                    @php
+                        // Tentukan gambar yang akan ditampilkan
+                        if ($order->product && $order->product->image) {
+                            $imagePath = asset('storage/' . $order->product->image);
+                        } elseif ($order->custom_image) {
+                            $imagePath = asset('storage/' . $order->custom_image);
+                        } else {
+                            $imagePath = asset('images/default-kebaya.jpg');
+                        }
+                    @endphp
                     <div class="flex items-center gap-3 border p-3 rounded-xl hover:shadow-sm transition">
-                        <img src="{{ asset('storage/' . ($order->product->image ?? 'images/default-kebaya.jpg')) }}"
+                        <img src="{{ $imagePath }}"
                              class="w-20 h-20 object-cover rounded-lg border">
                         <div>
                             <p class="font-semibold">{{ $order->product->name ?? 'Custom' }}</p>
-                            <p class="text-sm text-gray-500">Warna: {{ $order->warna }}</p>
-                            <p class="text-sm text-gray-500">Bahan: {{ $order->bahan }}</p>
+                            <p class="text-sm text-gray-500">Warna: {{ $order->warna ?? '-' }}</p>
+                            <p class="text-sm text-gray-500">Bahan: {{ $order->bahan ?? '-' }}</p>
                         </div>
                     </div>
                 @endforeach
