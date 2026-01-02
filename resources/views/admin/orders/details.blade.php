@@ -160,6 +160,32 @@
                 $isOffline = $group->payment_method === 'offline';
             @endphp
             <div class="bg-rose-50 p-6 border-t border-rose-100 text-sm text-gray-700">
+                {{-- FORM INPUT HARGA UNTUK OFFLINE --}}
+                @if($isOffline)
+                    @php
+                        $allHavePrice = $group->orders->every(fn($o) => $o->price !== null && $o->price > 0);
+                    @endphp
+                    @if(!$allHavePrice)
+                        <div class="mb-6 p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                            <p class="font-semibold text-purple-800 mb-3">💰 Input Harga Pesanan</p>
+                            @foreach($group->orders as $order)
+                                @if(!$order->price)
+                                    <form action="{{ route('admin.orders.updateCustomPrice', $order->id) }}" method="POST" class="flex items-center gap-3">
+                                        @csrf
+                                        <label class="text-sm text-gray-700">Harga:</label>
+                                        <input type="number" name="price" value="{{ $order->price ?? '' }}" 
+                                            placeholder="Masukkan harga (Rp)"
+                                            class="flex-1 border border-purple-300 rounded-lg px-3 py-2 text-sm max-w-xs">
+                                        <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">
+                                            Simpan
+                                        </button>
+                                    </form>
+                                @endif
+                            @endforeach
+                        </div>
+                    @endif
+                @endif
+
                 <div class="grid sm:grid-cols-3 gap-6 mb-4">
                     <div>
                         <p class="font-semibold">Subtotal Produk:</p>
