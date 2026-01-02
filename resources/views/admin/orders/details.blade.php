@@ -252,7 +252,7 @@
 
                             <div>
                                 @if($group->payment_method === 'offline')
-                                    <p class="font-semibold">📅 Tanggal Kunjungan (Pengukuran):</p>
+                                    <p class="font-semibold">📅 Tanggal Pengukuran:</p>
                                 @else
                                     <p class="font-semibold">📅 Tanggal Pengambilan:</p>
                                 @endif

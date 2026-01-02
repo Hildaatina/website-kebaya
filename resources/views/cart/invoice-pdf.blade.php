@@ -35,7 +35,7 @@
                 <strong>Pengiriman:</strong> {{ $group->delivery_option == 'ambil_toko' ? 'Ambil di Toko' : 'Ekspedisi' }}<br>
 
                 @if($group->delivery_option === 'ambil_toko')
-                    <strong>Tanggal Pengambilan:</strong> 
+                    <strong>{{ $group->payment_method === 'offline' ? 'Tanggal Pengukuran:' : 'Tanggal Pengambilan:' }}</strong> 
                     {{ $group->pickup_date ? \Carbon\Carbon::parse($group->pickup_date)->translatedFormat('d F Y') : 'Masih diproses' }}
                 @else
                     <strong>Tanggal Pengiriman:</strong> 

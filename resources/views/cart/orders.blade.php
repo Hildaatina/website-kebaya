@@ -161,7 +161,7 @@
                                 {{-- Tampilkan pengambilan hanya untuk ambil_toko --}}
                                 @if($group->delivery_option == 'ambil_toko' && $group->pickup_date)
                                     <div class="flex justify-between">
-                                        <span>Tanggal Pengambilan:</span>
+                                        <span>{{ $group->payment_method === 'offline' ? 'Tanggal Pengukuran:' : 'Tanggal Pengambilan:' }}</span>
                                         <span>{{ \Carbon\Carbon::parse($group->pickup_date)->translatedFormat('d F Y') }}</span>
                                     </div>
                                 @endif
